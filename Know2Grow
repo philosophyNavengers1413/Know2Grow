@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Know2Grow - Elementary Learning Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb, #ffecd2, #fcb69f);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        /* Generic Card Style */
+        .card-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+            border-top: 6px solid #ff416c;
+            text-align: center;
+        }
+
+        .card-box h2 {
+            font-size: 32px;
+            color: #222;
+            margin-bottom: 15px;
+        }
+
+        .card-box p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* Subject Selection Home View */
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .subject-btn {
+            background: white;
+            border: 3px solid #e2e8f0;
+            padding: 25px 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subject-btn:hover {
+            transform: translateY(-4px);
+            border-color: #ff416c;
+            background: #fff5f7;
+        }
+
+        .subject-btn span.icon {
+            font-size: 36px;
+        }
+
+        .subject-btn span.title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Difficulty Selection View */
+        #difficultyCard {
+            display: none;
+        }
+
+        .difficulty-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .difficulty-btn {
+            background: white;
+            border: 3px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 18px;
+            font-weight: bold;
+            color: #444;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .difficulty-btn.easy:hover {
+            border-color: #22c55e;
+            background: #f0fdf4;
+            color: #15803d;
+            transform: translateY(-2px);
+        }
+
+        .difficulty-btn.medium:hover {
+            border-color: #eab308;
+            background: #fefce8;
+            color: #a16207;
+            transform: translateY(-2px);
+        }
+
+        .difficulty-btn.hard:hover {
+            border-color: #ef4444;
+            background: #fef2f2;
+            color: #b91c1c;
+            transform: translateY(-2px);
+        }
+
+        /* Quiz View */
+        .quiz-card {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+            border-top: 6px solid #ff416c;
+            text-align: left;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .progress-badge {
+            background: #ff416c;
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .subject-badge {
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .difficulty-badge {
+            background: #f3e8ff;
+            color: #7e22ce;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            color: #222;
+            margin-bottom: 25px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .option-btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.selected {
+            background: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
+        .option-btn.correct {
+            background: #f0fdf4 !important;
+            border-color: #22c55e !important;
+            color: #15803d !important;
+        }
+
+        .option-btn.incorrect {
+            background: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+        }
+
+        .feedback-box {
+            margin-bottom: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.4);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 65, 108, 0.6);
+        }
+
+        .btn-primary:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #333;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .completion-card {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+            border-top: 6px solid #ff416c;
+            text-align: center;
+        }
+
+        .completion-card h2 {
+            font-size: 32px;
+            color: #ff416c;
+            margin-bottom: 15px;
+        }
+
+        .completion-card p {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            font-weight: 600;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="goHome()">Know2Grow 🌱</div>
+        <div style="font-weight: bold; color: #555;">Elementary Khan-Style Practice</div>
+    </header>
+
+    <div class="container">
+        <!-- Subject Selection View -->
+        <div class="card-box" id="homeCard">
+            <h2>Welcome, Elementary Student! 🌟</h2>
+            <p>Choose a subject below:</p>
+            
+            <div class="subject-grid">
+                <div class="subject-btn" onclick="selectSubject('Math')">
+                    <span class="icon">🔢</span>
+                    <span class="title">Math</span>
+                </div>
+                <div class="subject-btn" onclick="selectSubject('English')">
+                    <span class="icon">📖</span>
+                    <span class="title">English</span>
+                </div>
+                <div class="subject-btn" onclick="selectSubject('Science')">
+                    <span class="icon">🧪</span>
+                    <span class="title">Science</span>
+                </div>
+                <div class="subject-btn" onclick="selectSubject('History')">
+                    <span class="icon">🏛️</span>
+                    <span class="title">History</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Difficulty Selection View -->
+        <div class="card-box" id="difficultyCard">
+            <button class="btn-secondary" onclick="goHome()">⬅ Back to Subjects</button>
+            <h2 id="chosenSubjectTitle">Subject</h2>
+            <p>Select your difficulty level (20 questions per challenge):</p>
+            
+            <div class="difficulty-grid">
+                <button class="difficulty-btn easy" onclick="startQuiz('Easy')">🟢 Easy Level</button>
+                <button class="difficulty-btn medium" onclick="startQuiz('Medium')">🟡 Medium Level</button>
+                <button class="difficulty-btn hard" onclick="startQuiz('Hard')">🔴 Hard Level</button>
+            </div>
+        </div>
+
+        <!-- Quiz Box View -->
+        <div class="quiz-card" id="quizCard">
+            <button class="btn-secondary" onclick="backToDifficulties()">⬅ Back to Difficulties</button>
+            
+            <div class="quiz-header">
+                <div class="badge-group">
+                    <span class="subject-badge" id="subjectBadge">Subject</span>
+                    <span class="difficulty-badge" id="diffBadge">Difficulty</span>
+                </div>
+                <span class="progress-badge" id="progressBadge">Question 1 of 20</span>
+            </div>
+
+            <div class="question-text" id="questionText">Loading question...</div>
+
+            <div class="options-list" id="optionsList"></div>
+
+            <div class="feedback-box" id="feedbackBox"></div>
+
+            <button class="btn-primary" id="actionBtn" onclick="handleAction()" disabled>Check Answer</button>
+        </div>
+
+        <!-- Completion Card View -->
+        <div class="completion-card" id="completionCard">
+            <h2>🎉 Amazing Job!</h2>
+            <p id="scoreSummary">You completed all 20 practice questions!</p>
+            <div style="display: flex; gap: 15px; flex-direction: column;">
+                <button class="btn-primary" onclick="restartQuiz()">Practice Again 🚀</button>
+                <button class="btn-secondary" onclick="goHome()" style="padding: 14px; border-radius: 30px; font-size: 16px;">Choose Another Subject 📚</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Know2Grow. Elementary Mastery Learning.</p>
+    </footer>
+
+    <script>
+        const questionBank = {
+            Math: {
+                Easy: [
+                    { q: "What is 3 + 2?", options: ["4", "5", "6", "7"], answer: 1 },
+                    { q: "What is 5 - 2?", options: ["2", "3", "4", "5"], answer: 1 },
+                    { q: "How many sides does a triangle have?", options: ["2", "3", "4", "5"], answer: 1 },
+                    { q: "What is 4 + 4?", options: ["6", "7", "8", "9"], answer: 2 },
+                    { q: "What is 10 - 5?", options: ["3", "4", "5", "6"], answer: 2 },
+                    { q: "What is 1 + 8?", options: ["8", "9", "10", "11"], answer: 1 },
+                    { q: "Which number is smaller: 4 or 7?", options: ["4", "7", "They are equal", "Neither"], answer: 0 },
+                    { q: "What is 6 - 3?", options: ["1", "2", "3", "4"], answer: 2 },
+                    { q: "What is 2 + 2?", options: ["2", "3", "4", "5"], answer: 2 },
+                    { q: "What is 9 - 1?", options: ["7", "8", "9", "10"], answer: 1 },
+                    { q: "What shape is a ball (sphere)?", options: ["Square", "Round", "Triangle", "Box"], answer: 1 },
+                    { q: "What is 5 + 3?", options: ["7", "8", "9", "10"], answer: 1 },
+                    { q: "What is 7 - 4?", options: ["2", "3", "4", "5"], answer: 1 },
+                    { q: "How many fingers do you have on one hand?", options: ["4", "5", "6", "10"], answer: 1 },
+                    { q: "What is 0 + 6?", options: ["0", "5", "6", "12"], answer: 2 },
+                    { q: "What is 8 - 2?", options: ["5", "6", "7", "8"], answer: 1 },
+                    { q: "What is 2 + 3?", options: ["4", "5", "6", "7"], answer: 1 },
+                    { q: "What is 4 - 4?", options: ["0", "1", "2", "4"], answer: 0 },
+                    { q: "What number comes after 5?", options: ["4", "6", "7", "8"], answer: 1 },
+                    { q: "What is 10 - 10?", options: ["0", "1", "5", "10"], answer: 0 }
+                ],
+                Medium: [
+                    { q: "What is 7 + 8?", options: ["13", "14", "15", "16"], answer: 2 },
+                    { q: "What is 20 - 9?", options: ["9", "11", "12", "10"], answer: 1 },
+                    { q: "What is 4 × 5?", options: ["15", "18", "20", "25"], answer: 2 },
+                    { q: "If you have 12 apples and eat 4, how many are left?", options: ["6", "7", "8", "9"], answer: 2 },
+                    { q: "What is 18 divided by 2?", options: ["8", "9", "10", "6"], answer: 1 },
+                    { q: "Which number is an even number?", options: ["7", "9", "14", "11"], answer: 2 },
+                    { q: "What is 9 + 6?", options: ["14", "15", "16", "17"], answer: 1 },
+                    { q: "What is 50 - 25?", options: ["15", "20", "25", "30"], answer: 2 },
+                    { q: "How many minutes are in 1 hour?", options: ["30 minutes", "60 minutes", "90 minutes", "100 minutes"], answer: 1 },
+                    { q: "What is 3 × 3?", options: ["6", "9", "12", "15"], answer: 1 },
+                    { q: "What shape has 4 equal sides?", options: ["Rectangle", "Triangle", "Square", "Circle"], answer: 2 },
+                    { q: "What is 100 + 50?", options: ["120", "150", "200", "250"], answer: 1 },
+                    { q: "What is 2 × 8?", options: ["12", "14", "16", "18"], answer: 2 },
+                    { q: "Which number comes after 99?", options: ["100", "101", "90", "990"], answer: 0 },
+                    { q: "What is 30 ÷ 5?", options: ["5", "6", "7", "8"], answer: 1 },
+                    { q: "How many days are in a week?", options: ["5 days", "6 days", "7 days", "10 days"], answer: 2 },
+                    { q: "What is 11 + 9?", options: ["18", "19", "20", "21"], answer: 2 },
+                    { q: "What is half of 20?", options: ["5", "10", "15", "8"], answer: 1 },
+                    { q: "What is 6 × 6?", options: ["30", "36", "42", "48"], answer: 1 },
+                    { q: "What is 45 + 15?", options: ["50", "55", "60", "65"], answer: 2 }
+                ],
+                Hard: [
+                    { q: "What is 12 × 12?", options: ["124", "132", "144", "154"], answer: 2 },
+                    { q: "What is 144 divided by 12?", options: ["10", "11", "12", "14"], answer: 2 },
+                    { q: "What is 25% of 200?", options: ["25", "50", "75", "100"], answer: 1 },
+                    { q: "Solve for x: x + 15 = 45", options: ["20", "25", "30", "35"], answer: 2 },
+                    { q: "What is 15 × 5?", options: ["65", "70", "75", "80"], answer: 2 },
+                    { q: "What is the perimeter of a square with a side length of 7 cm?", options: ["14 cm", "21 cm", "28 cm", "49 cm"], answer: 2 },
+                    { q: "What is 350 + 475?", options: ["725", "815", "825", "835"], answer: 2 },
+                    { q: "What is 999 minus 432?", options: ["557", "567", "577", "667"], answer: 1 },
+                    { q: "How many degrees are in a triangle's interior angles?", options: ["90°", "180°", "270°", "360°"], answer: 1 },
+                    { q: "What is 8 × 9?", options: ["64", "72", "81", "63"], answer: 1 },
+                    { q: "What is 1000 divided by 8?", options: ["100", "125", "150", "200"], answer: 1 },
+                    { q: "What is 3/4 expressed as a decimal?", options: ["0.25", "0.50", "0.75", "0.80"], answer: 2 },
+                    { q: "If a shirt costs 500 pesos and is on sale for 20% off, how much is the discount?", options: ["50 pesos", "100 pesos", "150 pesos", "200 pesos"], answer: 1 },
+                    { q: "What is 11 × 13?", options: ["133", "143", "153", "121"], answer: 1 },
+                    { q: "What is the square root of 81?", options: ["7", "8", "9", "10"], answer: 2 },
+                    { q: "What is 5000 grams in kilograms?", options: ["0.5 kg", "5 kg", "50 kg", "500 kg"], answer: 1 },
+                    { q: "What is 72 divided by 9 plus 5?", options: ["11", "13", "15", "17"], answer: 1 },
+                    { q: "What is 1.5 + 2.75?", options: ["3.25", "4.15", "4.25", "4.50"], answer: 2 },
+                    { q: "How many hours are in 3 days?", options: ["48 hours", "72 hours", "96 hours", "120 hours"], answer: 1 },
+                    { q: "What is 17 × 3?", options: ["41", "51", "61", "54"], answer: 1 }
+                ]
+            },
+            English: {
+                Easy: [
+                    { q: "Which of these is a color?", options: ["Dog", "Blue", "Run", "Table"], answer: 1 },
+                    { q: "What is the opposite of 'big'?", options: ["Small", "Fast", "Hot", "Happy"], answer: 0 },
+                    { q: "Choose the correct spelling:", options: ["Cat", "Catt", "Kat", "Cata"], answer: 0 },
+                    { q: "What punctuation mark goes at the end of a sentence?", options: ["Period (.)", "Comma (,)", "Colon (:)", "Semicolon (;)"], answer: 0 },
+                    { q: "Which word starts with the letter 'A'?", options: ["Banana", "Apple", "Car", "Dog"], answer: 1 },
+                    { q: "What animal says 'Meow'?", options: ["Dog", "Cat", "Cow", "Duck"], answer: 1 },
+                    { q: "Which word is an animal?", options: ["Chair", "Elephant", "Book", "Pen"], answer: 1 },
+                    { q: "What is the opposite of 'happy'?", options: ["Sad", "Glad", "Fast", "Tall"], answer: 0 },
+                    { q: "How many letters are in the word 'CAT'?", options: ["2", "3", "4", "5"], answer: 1 },
+                    { q: "Which of these is a fruit?", options: ["Carrot", "Banana", "Potato", "Broccoli"], answer: 1 },
+                    { q: "What do you use to write on paper?", options: ["Pencil", "Spoon", "Shoe", "Plate"], answer: 0 },
+                    { q: "Which word rhymes with 'cat'?", options: ["Dog", "Hat", "Sun", "Car"], answer: 1 },
+                    { q: "What color is a ripe banana?", options: ["Red", "Yellow", "Blue", "Black"], answer: 1 },
+                    { q: "Which of these is clothing?", options: ["Shirt", "Fork", "Bed", "Door"], answer: 0 },
+                    { q: "What is the opposite of 'day'?", options: ["Night", "Morning", "Sun", "Light"], answer: 0 },
+                    { q: "Which word is a person?", options: ["Teacher", "House", "Tree", "Ball"], answer: 0 },
+                    { q: "What is the first letter of the alphabet?", options: ["Z", "B", "A", "M"], answer: 2 },
+                    { q: "Which word means a baby dog?", options: ["Kitten", "Puppy", "Calf", "Chick"], answer: 1 },
+                    { q: "What sound does a duck make?", options: ["Woof", "Meow", "Quack", "Moo"], answer: 2 },
+                    { q: "Which of these is a school item?", options: ["Notebook", "Pillow", "Spoon", "Car"], answer: 0 }
+                ],
+                Medium: [
+                    { q: "Which word is a noun in the sentence: 'The dog barked loudly.'?", options: ["The", "dog", "barked", "loudly"], answer: 1 },
+                    { q: "What is the correct plural form of 'child'?", options: ["childs", "children", "childes", "child"], answer: 1 },
+                    { q: "Which word is an antonym (opposite) of 'hot'?", options: ["Warm", "Cold", "Sun", "Bright"], answer: 1 },
+                    { q: "Identify the verb in this sentence: 'She runs to school.'", options: ["She", "runs", "to", "school"], answer: 1 },
+                    { q: "What punctuation mark goes at the end of a question?", options: ["Period (.)", "Question mark (?)", "Exclamation point (!)", "Comma (,)"], answer: 1 },
+                    { q: "Choose the correct spelling:", options: ["Because", "Becuse", "Becaos", "Bicause"], answer: 0 },
+                    { q: "Which of these words is an adjective (describing word)?", options: ["Run", "Blue", "Table", "Jump"], answer: 1 },
+                    { q: "What is a synonym (similar meaning) of 'happy'?", options: ["Sad", "Joyful", "Angry", "Tired"], answer: 1 },
+                    { q: "Which word starts with a vowel sound?", options: ["Cat", "Apple", "Dog", "Sun"], answer: 1 },
+                    { q: "What is the past tense of 'run'?", options: ["Runned", "Running", "Ran", "Runs"], answer: 2 },
+                    { q: "Which of these is a complete sentence?", options: ["Running fast.", "The cat sleeps.", "On the table.", "Big red apple."], answer: 1 },
+                    { q: "What is a word for a person, place, or thing?", options: ["Verb", "Noun", "Adjective", "Pronoun"], answer: 1 },
+                    { q: "Choose the correctly capitalized sentence:", options: ["i live in manila.", "I live in Manila.", "i live in Manila.", "I Live In manila."], answer: 1 },
+                    { q: "What is the opposite of 'fast'?", options: ["Quick", "Slow", "High", "Big"], answer: 1 },
+                    { q: "Which word is a pronoun?", options: ["Table", "He", "Jump", "Green"], answer: 1 },
+                    { q: "What is the plural of 'book'?", options: ["Bookes", "Books", "Bookz", "Bookis"], answer: 1 },
+                    { q: "Which word is spelled correctly?", options: ["Friend", "Freind", "Frend", "Frind"], answer: 0 },
+                    { q: "What punctuation mark shows strong feeling or excitement?", options: ["Period (.)", "Question mark (?)", "Exclamation point (!)", "Comma (,)"], answer: 2 },
+                    { q: "What is the past tense of 'jump'?", options: ["Jumping", "Jumped", "Jumps", "Jumpt"], answer: 1 },
+                    { q: "Which word describes an action?", options: ["Car", "Swim", "Happy", "Tree"], answer: 1 }
+                ],
+                Hard: [
+                    { q: "What is the past participle of the verb 'write'?", options: ["Wrote", "Written", "Writing", "Writed"], answer: 1 },
+                    { q: "Which of these sentences contains a metaphor?", options: ["She is as brave as a lion.", "Time is a thief.", "The wind howled.", "His smile was bright."], answer: 1 },
+                    { q: "What type of pronoun is the word 'himself'?", options: ["Personal pronoun", "Demonstrative pronoun", "Reflexive pronoun", "Relative pronoun"], answer: 2 },
+                    { q: "Identify the conjunction in this sentence: 'I wanted to go, but it started raining.'", options: ["wanted", "go", "but", "started"], answer: 2 },
+                    { q: "What is the superlative form of the adjective 'bad'?", options: ["Badder", "Worse", "Worst", "Most bad"], answer: 2 },
+                    { q: "Which word is a homophone for 'their'?", options: ["There", "They're", "Both A and B", "Neither"], answer: 2 },
+                    { q: "What figure of speech gives human traits to non-human things?", options: ["Simile", "Metaphor", "Personification", "Alliteration"], answer: 2 },
+                    { q: "In the sentence 'The book was read by the student', what voice is used?", options: ["Active voice", "Passive voice", "Direct voice", "Reflexive voice"], answer: 1 },
+                    { q: "What is an indirect object in a sentence?", options: ["The main action", "The receiver of the direct object", "The subject performing the action", "The descriptive adjective"], answer: 1 },
+                    { q: "Which of these words is spelled with an 'i' before 'e' exception?", options: ["Receive", "Believe", "Field", "Chief"], answer: 0 },
+                    { q: "What is the collective noun for a group of fish?", options: ["Pack", "Herd", "School", "Flock"], answer: 2 },
+                    { q: "Which sentence is written in the future perfect tense?", options: ["I will eat.", "I will have eaten.", "I had eaten.", "I have eaten."], answer: 1 },
+                    { q: "What is an oxymoron?", options: ["A word with multiple meanings", "Two contradictory terms combined (e.g., deafening silence)", "An exaggerated statement", "A word that sounds like its meaning"], answer: 1 },
+                    { q: "What part of speech is the word 'quickly' in 'She ran quickly'?", options: ["Adjective", "Adverb", "Preposition", "Conjunction"], answer: 1 },
+                    { q: "What is a gerund?", options: ["A verb ending in -ing that acts as a noun", "An action word in past tense", "A descriptive noun", "An adjective modifier"], answer: 0 },
+                    { q: "Which word is an abstract noun?", options: ["Chair", "Happiness", "Dog", "Building"], answer: 1 },
+                    { q: "What is the meaning of the idiom 'a piece of cake'?", options: ["Delicious food", "Something very easy", "A birthday party", "A small slice"], answer: 1 },
+                    { q: "Identify the preposition in: 'The cat jumped over the fence.'", options: ["cat", "jumped", "over", "fence"], answer: 2 },
+                    { q: "What is an interjection?", options: ["An action word", "An exclamation expressing strong emotion (e.g., Wow!)", "A connecting word", "A naming word"], answer: 1 },
+                    { q: "What is the correct plural form of 'phenomenon'?", options: ["Phenomenons", "Phenomena", "Phenomenies", "Phenomenon"], answer: 1 }
+                ]
+            },
+            Science: {
+                Easy: [
+                    { q: "What planet do we live on?", options: ["Mars", "Earth", "Venus", "Jupiter"], answer: 1 },
+                    { q: "What is the main source of light and heat for Earth?", options: ["The Moon", "The Sun", "The Stars", "A Fire"], answer: 1 },
+                    { q: "What state of matter is ice?", options: ["Gas", "Liquid", "Solid", "Plasma"], answer: 2 },
+                    { q: "Which animal can fly?", options: ["Dog", "Cat", "Eagle", "Fish"], answer: 2 },
+                    { q: "Which of these is a living thing?", options: ["Rock", "Tree", "Plastic bottle", "Glass cup"], answer: 1 },
+                    { q: "Which season is usually the hottest?", options: ["Winter", "Summer", "Autumn", "Spring"], answer: 1 },
+                    { q: "What do we use to see things?", options: ["Ears", "Eyes", "Nose", "Hands"], answer: 1 },
+                    { q: "What color is plant grass usually?", options: ["Red", "Green", "Blue", "Purple"], answer: 1 },
+                    { q: "What do we call the fluffy white things in the sky?", options: ["Clouds", "Stars", "Rocks", "Trees"], answer: 0 },
+                    { q: "Which animal barks?", options: ["Cat", "Dog", "Bird", "Fish"], answer: 1 },
+                    { q: "What falls from the sky when it rains?", options: ["Snow", "Water drops", "Sand", "Fire"], answer: 1 },
+                    { q: "What part of your body do you use to hear music?", options: ["Eyes", "Ears", "Mouth", "Nose"], answer: 1 },
+                    { q: "Which of these is a pet?", options: ["Lion", "Dog", "Shark", "Bear"], answer: 1 },
+                    { q: "What do birds have on their bodies?", options: ["Fur", "Feathers", "Scales", "Shells"], answer: 1 },
+                    { q: "What is the color of clear water?", options: ["Colorless / Transparent", "Black", "Green", "Yellow"], answer: 0 },
+                    { q: "Which of these foods comes from a cow?", options: ["Milk", "Apple", "Bread", "Rice"], answer: 0 },
+                    { q: "What do we use to smell flowers?", options: ["Nose", "Mouth", "Eyes", "Ears"], answer: 0 },
+                    { q: "Which animal lives in the ocean?", options: ["Monkey", "Shark", "Cow", "Horse"], answer: 1 },
+                    { q: "What time of day is it when the sun comes up?", options: ["Night", "Morning", "Midnight", "Bedtime"], answer: 1 },
+                    { q: "Which toy needs a battery or plug to work?", options: ["Wooden block", "Electronic robot toy", "Teddy bear", "Rubber ball"], answer: 1 }
+                ],
+                Medium: [
+                    { q: "What do plants need from the sun to make food?", options: ["Sound", "Light energy", "Wind", "Rocks"], answer: 1 },
+                    { q: "Which part of a plant is usually underground?", options: ["Leaf", "Flower", "Root", "Stem"], answer: 2 },
+                    { q: "How many legs does a spider have?", options: ["4", "6", "8", "10"], answer: 2 },
+                    { q: "What do tadpoles turn into as they grow?", options: ["Frogs", "Fish", "Birds", "Snakes"], answer: 0 },
+                    { q: "What gas do humans need to breathe in order to live?", options: ["Carbon dioxide", "Oxygen", "Helium", "Nitrogen"], answer: 1 },
+                    { q: "What do we call water that falls from clouds as rain?", options: ["Evaporation", "Precipitation", "Freezing", "Melting"], answer: 1 },
+                    { q: "Which animal lives in water and has gills?", options: ["Dog", "Fish", "Bird", "Cat"], answer: 1 },
+                    { q: "What is the center of our solar system?", options: ["Earth", "The Sun", "The Moon", "Mars"], answer: 1 },
+                    { q: "Which of these materials is magnetic?", options: ["Wood", "Iron nail", "Plastic", "Paper"], answer: 1 },
+                    { q: "What is liquid water called when it turns into gas (vapor)?", options: ["Ice", "Steam / Water vapor", "Solid", "Rock"], answer: 1 },
+                    { q: "What do bees collect from flowers?", options: ["Milk", "Nectar / Pollen", "Water", "Sand"], answer: 1 },
+                    { q: "Which sense do we use our eyes for?", options: ["Hearing", "Sight / Seeing", "Taste", "Smell"], answer: 1 },
+                    { q: "What do caterpillars turn into?", options: ["Butterflies", "Spiders", "Ants", "Beetles"], answer: 0 },
+                    { q: "Which object is transparent (you can see through it)?", options: ["Wood door", "Clear glass window", "Brick wall", "Metal sheet"], answer: 1 },
+                    { q: "What planet is known as the Red Planet?", options: ["Venus", "Mars", "Saturn", "Jupiter"], answer: 1 },
+                    { q: "What do we call animals that eat only plants?", options: ["Carnivores", "Herbivores", "Omnivores", "Predators"], answer: 1 },
+                    { q: "Which organ pumps blood through the human body?", options: ["Brain", "Lungs", "Heart", "Stomach"], answer: 2 },
+                    { q: "What force pulls objects toward the ground on Earth?", options: ["Magnetism", "Gravity", "Friction", "Electricity"], answer: 1 },
+                    { q: "What is the hardest natural substance on Earth?", options: ["Gold", "Iron", "Diamond", "Silver"], answer: 2 },
+                    { q: "Which gas do plants absorb from the air to help make their food?", options: ["Oxygen", "Carbon dioxide", "Hydrogen", "Nitrogen"], answer: 1 }
+                ],
+                Hard: [
+                    { q: "What is the chemical symbol for water?", options: ["CO2", "H2O", "NaCl", "O2"], answer: 1 },
+                    { q: "Which layer of Earth's atmosphere protects us from harmful ultraviolet (UV) radiation?", options: ["Troposphere", "Ozone layer", "Ionosphere", "Exosphere"], answer: 1 },
+                    { q: "What is the powerhouse of the cell?", options: ["Nucleus", "Ribosome", "Mitochondria", "Cytoplasm"], answer: 2 },
+                    { q: "What type of rock is formed from cooling magma or lava?", options: ["Sedimentary", "Metamorphic", "Igneous", "Fossilized"], answer: 2 },
+                    { q: "Which blood cells are responsible for fighting off infections in the human body?", options: ["Red blood cells", "White blood cells", "Platelets", "Plasma"], answer: 1 },
+                    { q: "What is the process by which plants make their own food using sunlight?", options: ["Respiration", "Photosynthesis", "Transpiration", "Germination"], answer: 1 },
+                    { q: "Which planet in our solar system has the most prominent ring system?", options: ["Mars", "Jupiter", "Saturn", "Neptune"], answer: 2 },
+                    { q: "What is the speed of light in a vacuum approximately?", options: ["300,000 km/s", "3,000 km/s", "30,000 km/s", "3,000,000 km/s"], answer: 0 },
+                    { q: "What is the largest organ of the human body?", options: ["Liver", "Brain", "Skin", "Lungs"], answer: 2 },
+                    { q: "What term describes animals that maintain a constant body temperature regardless of the environment?", options: ["Ectotherms", "Endotherms (warm-blooded)", "Amphibians", "Invertebrates"], answer: 1 },
+                    { q: "Which subatomic particle carries a negative electrical charge?", options: ["Proton", "Neutron", "Electron", "Nucleus"], answer: 2 },
+                    { q: "What is the process of a liquid changing directly into a gas without becoming a liquid first called?", options: ["Evaporation", "Condensation", "Sublimation", "Melting"], answer: 2 },
+                    { q: "What is the main function of red blood cells?", options: ["Fight bacteria", "Carry oxygen throughout the body", "Clot blood", "Digest food"], answer: 1 },
+                    { q: "Which tectonic plate boundary results in plates sliding past each other horizontally?", options: ["Convergent", "Divergent", "Transform fault", "Subduction zone"], answer: 2 },
+                    { q: "What do we call a consumer that eats both plants and animals?", options: ["Herbivore", "Carnivore", "Omnivore", "Decomposer"], answer: 2 },
+                    { q: "What is the boiling point of water in Celsius?", options: ["50°C", "100°C", "150°C", "212°C"], answer: 1 },
+                    { q: "Which human organ system is responsible for controlling body movements and processing sensory information?", options: ["Digestive system", "Respiratory system", "Nervous system", "Circulatory system"], answer: 2 },
+                    { q: "What is the primary gas found in Earth's atmosphere?", options: ["Oxygen", "Carbon dioxide", "Nitrogen", "Argon"], answer: 2 },
+                    { q: "What is the geological term for the breaking down of rocks on Earth's surface?", options: ["Erosion", "Weathering", "Deposition", "Tectonic shift"], answer: 1 },
+                    { q: "What force resists motion when two surfaces touch each other?", options: ["Gravity", "Friction", "Tension", "Magnetism"], answer: 1 }
+                ]
+            },
+            History: {
+                Easy: [
+                    { q: "Who is known as the national hero of the Philippines?", options: ["Andres Bonifacio", "Jose Rizal", "Emilio Aguinaldo", "Apolinario Mabini"], answer: 1 },
+                    { q: "On what date is Philippine Independence Day celebrated?", options: ["June 12", "July 4", "November 30", "December 30"], answer: 0 },
+                    { q: "What is our national flag's three main colors?", options: ["Red, White, Blue", "Green, Yellow, Black", "Pink, Purple, Orange", "Gold, Silver, Bronze"], answer: 0 },
+                    { q: "What is the capital city of the Philippines?", options: ["Cebu City", "Davao City", "Manila", "Quezon City"], answer: 2 },
+                    { q: "What is the national flower of the Philippines?", options: ["Rose", "Sampaguita", "Sunflower", "Orchid"], answer: 1 },
+                    { q: "What is the national animal of the Philippines?", options: ["Tamaraw", "Carabao", "Philippine Eagle", "Tarsier"], answer: 1 },
+                    { q: "What is our national fruit?", options: ["Banana", "Mango", "Pineapple", "Papaya"], answer: 1 },
+                    { q: "What animal is the national bird of the Philippines?", options: ["Maya bird", "Philippine Eagle", "Dove", "Owl"], answer: 1 },
+                    { q: "On what date is Rizal Day commemorated?", options: ["June 12", "December 30", "November 1", "January 1"], answer: 1 },
+                    { q: "What do we call the group of islands that make up our country?", options: ["Continent", "Archipelago", "Peninsula", "Desert"], answer: 1 },
+                    { q: "What shape are the three stars on the Philippine flag?", options: ["Circles", "Stars (five-pointed)", "Squares", "Diamonds"], answer: 1 },
+                    { q: "Who was the first president of the first Philippine Republic?", options: ["Jose Rizal", "Andres Bonifacio", "Emilio Aguinaldo", "Manuel Quezon"], answer: 2 },
+                    { q: "What do we use to show respect to our flag during flag ceremonies?", options: ["Singing the national anthem (Lupang Hinirang)", "Dancing", "Running", "Sleeping"], answer: 0 },
+                    { q: "What is the official name of the Philippine national anthem?", options: ["Lupang Hinirang", "Bayang Magiliw", "Pilipinas Kong Mahal", "Mabuhay"], answer: 0 },
+                    { q: "Which Philippine hero is famous for founding the Katipunan?", options: ["Jose Rizal", "Andres Bonifacio", "Antonio Luna", "Juan Luna"], answer: 1 },
+                    { q: "What is the national hero's full name?", options: ["Jose Protacio Rizal Mercado y Alonso Realonda", "Andres Bonifacio y de Castro", "Emilio Aguinaldo y Famy", "Apolinario Mabini y Maranan"], answer: 0 },
+                    { q: "Which of these is a famous historical Philippine landmark in Manila?", options: ["Rizal Park (Luneta)", "Eiffel Tower", "Statue of Liberty", "Big Ben"], answer: 0 },
+                    { q: "What is the currency used in the Philippines?", options: ["Dollar", "Peso", "Yen", "Euro"], answer: 1 },
+                    { q: "What language is primarily spoken in Manila and taught nationally alongside English?", options: ["Filipino", "Spanish", "French", "Japanese"], answer: 0 },
+                    { q: "Who is known as the 'Mother of the Katipunan'?", options: ["Melchora Aquino (Tandang Sora)", "Gabriela Silang", "Marcela Agoncillo", "Gregoria de Jesus"], answer: 0 }
+                ],
+                Medium: [
+                    { q: "Who sewed the first Philippine national flag?", options: ["Melchora Aquino", "Gabriela Silang", "Marcela Agoncillo", "Gregoria de Jesus"], answer: 2 },
+                    { q: "What is the historical name of our country given by Ruy López de Villalobos?", options: ["Las Islas Filipinas", "Maharlika", "Nueva España", "Luzonia"], answer: 0 },
+                    { q: "What does the sun on the Philippine flag represent?", options: ["The 8 provinces that first revolted", "The sun god", "Peace", "Freedom"], answer: 0 },
+                    { q: "Who wrote the novels Noli Me Tangere and El Filibusterismo?", options: ["Andres Bonifacio", "Jose Rizal", "Emilio Jacinto", "Marcelo H. del Pilar"], answer: 1 },
+                    { q: "What do the three stars on the Philippine flag represent?", options: ["Luzon, Visayas, and Mindanao", "Three heroes", "Three branches of government", "Three islands"], answer: 0 },
+                    { q: "Which hero fought alongside Diego Silang and continued the revolt in Ilocos?", options: ["Gabriela Silang", "Melchora Aquino", "Marcela Agoncillo", "Trinidad Tecson"], answer: 0 },
+                    { q: "In what year did the EDSA People Power Revolution take place?", options: ["1972", "1986", "1898", "1946"], answer: 1 },
+                    { q: "Who was the Filipino general known as the 'Hero of Tirad Pass'?", options: ["Antonio Luna", "Gregorio del Pilar", "Emilio Jacinto", "Macario Sakay"], answer: 1 },
+                    { q: "What treaty in 1898 transferred sovereignty over the Philippines from Spain to the United States?", options: ["Treaty of Paris", "Treaty of Tordesillas", "Treaty of Versailles", "Treaty of Manila"], answer: 0 },
+                    { q: "Who composed the music of the Philippine national anthem?", options: ["Julian Felipe", "Jose Palma", "Marcelo H. del Pilar", "Juan Luna"], answer: 0 },
+                    { q: "What was the name of the secret society founded by Andres Bonifacio?", options: ["La Liga Filipina", "Katipunan (KKK)", "Propaganda Movement", "Kilusang Bagong Lipunan"], answer: 1 },
+                    { q: "On what date did the Philippines gain full independence from the United States after WWII?", options: ["June 12, 1898", "July 4, 1946", "December 30, 1896", "August 23, 1896"], answer: 1 },
+                    { q: "Who was the brilliant general killed in Cabanatuan during the Philippine-American War?", options: ["Gregorio del Pilar", "Antonio Luna", "Emilio Aguinaldo", "Miguel Malvar"], answer: 1 },
+                    { q: "What event marked the official start of the Philippine Revolution against Spain in August 1896?", options: ["Cry of Pugad Lawin (Balintawak)", "Battle of Manila Bay", "Declaration of Kawit", "Execution of Gomburza"], answer: 0 },
+                    { q: "Who wrote the lyrics to the Philippine national anthem ('Filipinas' poem)?", options: ["Julian Felipe", "Jose Palma", "Jose Rizal", "Apolinario Mabini"], answer: 1 },
+                    { q: "What was Jose Rizal's pen name used in La Solidaridad?", options: ["Dimasalang / Laong Laan", "Plaridel", "Taga-Ilog", "Jomapa"], answer: 0 },
+                    { q: "Who was the Spanish Governor-General who ordered the execution of Jose Rizal?", options: ["Camilo Polavieja", "Ramon Blanco", "Narciso Claveria", "Miguel López de Legazpi"], answer: 0 },
+                    { q: "What was the name of Jose Rizal's civic organization founded in 1892?", options: ["Katipunan", "La Liga Filipina", "Asociacion Hispano-Filipina", "Propaganda Club"], answer: 1 },
+                    { q: "Who was the last general of the Philippine-American War to surrender to the Americans?", options: ["Emilio Aguinaldo", "Miguel Malvar", "Simeon Ola", "Macario Sakay"], answer: 1 },
+                    { q: "What three Filipino priests were executed by garrote in 1872, inspiring Philippine nationalism?", options: ["Gomez, Burgos, and Zamora", "Rizal, Bonifacio, and Mabini", "Luna, Del Pilar, and Jacinto", "Agoncillo, Silang, and Aquino"], answer: 0 }
+                ],
+                Hard: [
+                    { q: "What specific decree issued by Governor-General Narciso Claveria in 1849 required Filipinos to adopt Spanish and indigenous surnames?", options: ["Claveria Decree of Surnames", "Maura Law", "Royal Decree of 1880", "Pacto de Retroventa"], answer: 0 },
+                    { q: "Who was the leader of the longest revolt in Philippine history during the Spanish colonial period (lasting 85 years in Bohol)?", options: ["Dagohoy", "Silang", "Malangit", "Sumuroy"], answer: 0 },
+                    { q: "What was the primary economic system enforced by Spain in the Philippines that required forced labor from indigenous males called 'polo y servicio'?", options: ["Encomienda system", "Galleon Trade", "Hacienda system", "Monopoly system"], answer: 0 },
+                    { q: "Which British naval officer captured Manila in 1762 during the Seven Years' War, briefly interrupting Spanish rule?", options: ["Thomas Cornish", "William Draper", "Samuel Cornish", "Both A & B participated"], answer: 3 },
+                    { q: "What was the name of the legislative assembly established in 1907 under American rule, serving as the lower house of the Philippine Legislature?", options: ["Philippine Commission", "Philippine Assembly", "Council of State", "Malolos Congress"], answer: 1 },
+                    { q: "Who served as the President of the Malolos Congress drafted in 1899?", options: ["Apolinario Mabini", "Felipe Calderon", "Ambrosio Rianzares Bautista", "Pedro Paterno"], answer: 3 },
+                    { q: "What was the name of the American educational ship that brought the first 500 American teachers (Thomasites) to the Philippines in 1901?", options: ["USS Thomas", "SS USS Manila", "USS Charleston", "USS Maine"], answer: 0 },
+                    { q: "Which prominent Filipino propagandist used the pen name 'Plaridel'?", options: ["Marcelo H. del Pilar", "Graciano López Jaena", "Mariano Ponce", "Antonio Luna"], answer: 0 },
+                    { q: "What was the title of Apolinario Mabini's constitutional blueprint for the Philippine Republic, meaning 'The True Decalogue'?", options: ["El Verdadero Decalogo", "La Republica Filipina", "Cartilla ng Katipunan", "Dasalan at Tocsohan"], answer: 0 },
+                    { q: "What was the primary purpose of the 1897 Biak-na-Bato Republic established by Emilio Aguinaldo?", options: ["To negotiate a temporary truce and exile with Spanish authorities", "To declare permanent war against the US", "To establish a monarchy", "To unite with Japan"], answer: 0 },
+                    { q: "Who was the American Fleet Admiral who defeated the Spanish naval squadron at the Battle of Manila Bay on May 1, 1898?", options: ["George Dewey", "Arthur MacArthur Jr.", "Elwell Otis", "William Howard Taft"], answer: 0 },
+                    { q: "What was the name of the underground newspaper of the Katipunan edited by Emilio Jacinto?", options: ["La Solidaridad", "Kalayaan", "Diario de Manila", "Heraldo de la Revolucion"], answer: 1 },
+                    { q: "Which indigenous group in the Cordilleras successfully resisted complete Spanish conquest and Christianization throughout the Spanish colonial era?", options: ["Igorots / Cordillera peoples", "Tagalogs", "Bicolanos", "Warays"], answer: 0 },
+                    { q: "What agreement signed in 1935 established the Commonwealth of the Philippines in preparation for full independence?", options: ["Tydings-McDuffie Act", "Hare-Hawes-Cutting Act", "Jones Law", "Philippine Organic Act of 1902"], answer: 0 },
+                    { q: "Who was the founder of the nationalist newspaper *La Solidaridad* and its first editor-in-chief in Barcelona?", options: ["Graciano López Jaena", "Jose Rizal", "Marcelo H. del Pilar", "Mariano Ponce"], answer: 0 },
+                    { q: "What was the name of the puppet government established in the Philippines under Japanese occupation in 1943?", options: ["Second Philippine Republic", "First Philippine Republic", "Commonwealth Government in Exile", "Military Administration Board"], answer: 0 },
+                    { q: "Who was appointed as the first civil governor of the Philippines by the United States Taft Commission in 1901?", options: ["William Howard Taft", "General Arthur MacArthur Jr.", "Luke Edward Wright", "Francis Burton Harrison"], answer: 0 },
+                    { q: "What was the supreme council of the Katipunan called at the national level?", options: ["Kataas-taasang Sanggunian", "Sangguniang Bayan", "Katipunan Supreme Assembly", "Magdiwang Council"], answer: 0 },
+                    { q: "Which early 16th-century Italian chronicler onboard Ferdinand Magellan's expedition documented the first recorded European contact with the Philippine islands?", options: ["Antonio Pigafetta", "Ruy López de Villalobos", "Miguel López de Legazpi", "Juan Sebastián Elcano"], answer: 0 },
+                    { q: "What was the formal name given to the revolutionary government proclaimed by Emilio Aguinaldo on June 12, 1898?", options: ["Dictatorial Government", "Revolutionary Government of the Philippines", "Philippine Republic", "Malolos Republic"], answer: 0 }
+                ]
+            }
+        };
+
+        let currentSubject = '';
+        let currentDifficulty = '';
+        let currentIndex = 0;
+        let selectedOption = null;
+        let isAnswerChecked = false;
+
+        const homeCard = document.getElementById('homeCard');
+        const difficultyCard = document.getElementById('difficultyCard');
+        const quizCard = document.getElementById('quizCard');
+        const completionCard = document.getElementById('completionCard');
+        
+        const chosenSubjectTitle = document.getElementById('chosenSubjectTitle');
+        const subjectBadge = document.getElementById('subjectBadge');
+        const diffBadge = document.getElementById('diffBadge');
+        const progressBadge = document.getElementById('progressBadge');
+        const questionText = document.getElementById('questionText');
+        const optionsList = document.getElementById('optionsList');
+        const feedbackBox = document.getElementById('feedbackBox');
+        const actionBtn = document.getElementById('actionBtn');
+
+        function selectSubject(subject) {
+            currentSubject = subject;
+            chosenSubjectTitle.textContent = `${subject} Practice`;
+            homeCard.style.display = 'none';
+            difficultyCard.style.display = 'block';
+        }
+
+        function goHome() {
+            difficultyCard.style.display = 'none';
+            quizCard.style.display = 'none';
+            completionCard.style.display = 'none';
+            homeCard.style.display = 'block';
+        }
+
+        function backToDifficulties() {
+            quizCard.style.display = 'none';
+            difficultyCard.style.display = 'block';
+        }
+
+        function startQuiz(difficulty) {
+            currentDifficulty = difficulty;
+            currentIndex = 0;
+            difficultyCard.style.display = 'none';
+            completionCard.style.display = 'none';
+            quizCard.style.display = 'block';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswerChecked = false;
+            selectedOption = null;
+            actionBtn.textContent = "Check Answer";
+            actionBtn.disabled = true;
+            feedbackBox.textContent = "";
+
+            const questions = questionBank[currentSubject][currentDifficulty];
+            const currentQ = questions[currentIndex];
+            
+            subjectBadge.textContent = currentSubject;
+            diffBadge.textContent = currentDifficulty;
+            progressBadge.textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+            questionText.textContent = currentQ.q;
+
+            optionsList.innerHTML = "";
+            currentQ.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = `${String.fromCharCode(65 + index)}. ${opt}`;
+                btn.onclick = () => selectOption(index, btn);
+                optionsList.appendChild(btn);
+            });
+        }
+
+        function selectOption(index, btnElement) {
+            if (isAnswerChecked) return;
+
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btnElement.classList.add('selected');
+            selectedOption = index;
+            actionBtn.disabled = false;
+        }
+
+        function handleAction() {
+            const questions = questionBank[currentSubject][currentDifficulty];
+            const currentQ = questions[currentIndex];
+
+            if (!isAnswerChecked) {
+                isAnswerChecked = true;
+                const optionButtons = document.querySelectorAll('.option-btn');
+
+                if (selectedOption === currentQ.answer) {
+                    optionButtons[selectedOption].classList.add('correct');
+                    feedbackBox.style.color = '#15803d';
+                    feedbackBox.textContent = "🎉 Correct! Great job!";
+                } else {
+                    optionButtons[selectedOption].classList.add('incorrect');
+                    optionButtons[currentQ.answer].classList.add('correct');
+                    feedbackBox.style.color = '#b91c1c';
+                    feedbackBox.textContent = `❌ Not quite. The correct answer is option ${String.fromCharCode(65 + currentQ.answer)}.`;
+                }
+
+                if (currentIndex < questions.length - 1) {
+                    actionBtn.textContent = "Next Question ➔";
+                } else {
+                    actionBtn.textContent = "View Final Results 🌟";
+                }
+            } else {
+                currentIndex++;
+                if (currentIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    quizCard.style.display = 'none';
+                    completionCard.style.display = 'block';
+                    document.getElementById('scoreSummary').textContent = `Awesome! You successfully completed all 20 questions in ${currentSubject} (${currentDifficulty} Level)!`;
+                }
+            }
+        }
+
+        function restartQuiz() {
+            currentIndex = 0;
+            completionCard.style.display = 'none';
+            quizCard.style.display = 'block';
+            loadQuestion();
+        }
+    </script>
+</body>
+</html>
